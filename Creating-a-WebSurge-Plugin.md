@@ -12,7 +12,7 @@ To create a plugin is very easy:
 
  
 #### The IWebSurgeExtensibility Interface
-This interface is a very simple interface that has two event hook methods that fire before and after a request starts and completes. 
+This interface is  very simple and has only two event hook methods that fire before and after a request starts and completes. 
 
 Here's the implementation:
 
