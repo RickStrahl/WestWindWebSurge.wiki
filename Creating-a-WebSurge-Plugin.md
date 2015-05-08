@@ -1,0 +1,113 @@
+You can hook into the Request processing pipeline of WebSurge using a .NET plugin created specifically for WebSurge. Plugins allow you to examine every request before and after the URL has been processed, so you can manipulate requests based on complex business rules or logic, and post process requests for logging or other actions you might need to perform on requests.
+
+### Creating a .NET Plugin
+To create a plugin is very easy:
+
+* Create a .NET Class Library Project
+* Add a Reference to WebSurge.Core
+* Implement the IWebSurgeExtensibility interface
+* Compile the plug-in into a DLL
+* Copy the DLL into the `Plugins` folder below the WebSurge folder
+
+ 
+#### The IWebSurgeExtensibility Interface
+This interface is a very simple interface that has two event hook methods that fire before and after a request starts and completes. 
+
+Here's the implementation:
+
+```c#
+/// <summary>
+/// WebSurge extensibility class that can be used to intercept each request before it
+/// is sent to the server. Allows for modification of the request data and custom
+/// logging or update oprations.
+/// 
+/// Please note that these events are asynchronous and multi-threaded so take care
+/// that you write thread safe code. You should also keep these methods as quick as
+/// possible as they are fired on each request and can result in decreased throughput
+/// as requests are fired.
+/// </summary>
+public interface IWebSurgeExtensibility
+{
+    /// <summary>
+    /// Pre-request processing of the request that is
+    /// fired against the server.
+    /// </summary>
+    /// <remarks>
+    /// These events are fired asynchronously and have to be threadsafe. The data
+    /// instance passed is thread-safe, but any other resources you use may not be.
+    /// For example, if you write output to a file make sure you put a Sync lock on
+    /// the file to avoid simultaneous access by multiple threads.
+    /// </remarks>
+    /// <param name="data"></param>
+    /// <returns>return true to process the request, false to abort processing and skip this request</returns>
+    bool OnBeforeRequestSent(HttpRequestData data);
+
+    /// <summary>
+    /// Post-request processing of the request that has
+    /// been fired agains the server. The passed request data
+    /// contains the full completed request data.
+    /// </summary>
+    /// <param name="data"></param>
+    /// <returns></returns>
+    void OnAfterRequestSent(HttpRequestData data);
+}
+```
+
+### Implementing the IWebSurgeExtensibility Interface
+To implement this interface you need to add a reference to `WebSurge.Core.dll` which houses this interface and add it to your .NET Class Library project that creates a DLL.
+
+The following is a simple sample implementation that demonstrates how to log each inbound and outbound request to a text log file.
+
+```c#
+public class SamplePlugIn : IWebSurgeExtensibility
+{
+    public static object syncLock = new object();
+
+    public bool OnBeforeRequestSent(HttpRequestData data)
+    {
+        logRequests(data, 0);
+        return true;
+    }
+
+    public void OnAfterRequestSent(HttpRequestData data)
+    {
+        logRequests(data, 1);
+    }
+
+    void logRequests(HttpRequestData data, int mode = 0)
+    {
+        string output;
+
+        // Check for a non-success response/errors
+        bool isErorr = data.IsError;
+
+        if (mode != 0)
+            output = data.StatusCode + " " + data.HttpVerb + " " + data.Url + " " + data.TimeTakenMs;
+        else
+            output = data.HttpVerb + " " + data.Url;
+
+        lock (syncLock)
+        {
+            StreamWriter streamWriter = new StreamWriter(Environment.CurrentDirectory + "\\requestlog.txt", true);
+            streamWriter.WriteLine(DateTime.Now.ToString() + " - " + output);
+            streamWriter.Close();
+        }
+    }
+}
+```
+
+A few notes:
+
+`OnBeforeRequestSent()` receives a HttpRequest parameter which is what is used to run the current request. This is a copy of a shared request object so this object is thread safe and can be safely modified by your code. The method can return `true` to specify that the request should be processed, and `false` to specify that it shouldn't be processed. This can be useful if you need to filter out certain requests from processing.
+
+`OnAfterRequestSent()` contains the original request data, plus any response data returned from the request. You can check the `IsError` property to check for HTTP or operational errors which is triggered by 400 or 500 level HTTP status codes or any hard errors during processing.
+
+### Make it Thread Safe!
+Note both of these methods are called asynchronously from multi-threaded code so any code you write inside of these methods has to be thread safe. You can safely access the data object as it's a private copy reserved for the calling thread. But if you access external resources, make sure your code takes into account multiple simultaneous thread accesses. For example when writing to a file make sure you use a sync lock to ensure no two threads try to write to the file simultaneously. The example above demonstrates the sync lock around the log operation.
+
+### Make it Fast!
+If you are running high volume tests make sure that the any plug-in you create is fast and efficient. You don't want to have blocking code that will slow down the calling thread while making requests.
+
+
+
+
