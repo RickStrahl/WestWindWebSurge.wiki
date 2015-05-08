@@ -51,8 +51,31 @@ public interface IWebSurgeExtensibility
     /// <param name="data"></param>
     /// <returns></returns>
     void OnAfterRequestSent(HttpRequestData data);
+
+
+    /// <summary>
+    /// This method is fired when a test run is started. You are passed a list
+    /// of the requests that are to be fired. These are raw requests as entered
+    /// in the file without any rule processing applied (you can look at transformed
+    /// requests in OnBeforeRequestSent).
+    /// </summary>
+    /// <param name="requests">The list of requests that will be processed</param>
+    /// <returns>return true to run the test, false to stop processing</returns>
+    bool OnLoadTestStarted(IList<HttpRequestData> requests);
+
+    /// <summary>
+    /// This method is fired when a test has completed running or was cancelled. You
+    /// are passed a large list of every request that was fired during the test. Note
+    /// this list can be potentially VERY large.
+    /// </summary>
+    /// <param name="results">List of every request run in the test - can be very large!</param>
+    /// <param name="timeTakenForTestMs">Milliseconds take for test</param>
+    void OnLoadTestCompleted(IList<HttpRequestData> results, int timeTakenForTestMs);
+
 }
 ```
+
+There's is also a `WebSurgeExtensibilityBase` class that implements this interface with empty methods. You can either implement the full `IWebSurgeExtensibility` interface, or inherit from the base class and only override the method(s) you are interested in.
 
 ### Implementing the IWebSurgeExtensibility Interface
 To implement this interface you need to add a reference to `WebSurge.Core.dll` which houses this interface and add it to your .NET Class Library project that creates a DLL.
@@ -62,8 +85,6 @@ The following is a simple sample implementation that demonstrates how to log eac
 ```c#
 public class SamplePlugIn : IWebSurgeExtensibility
 {
-    public static object syncLock = new object();
-
     public bool OnBeforeRequestSent(HttpRequestData data)
     {
         logRequests(data, 0);
@@ -75,7 +96,18 @@ public class SamplePlugIn : IWebSurgeExtensibility
         logRequests(data, 1);
     }
 
-    void logRequests(HttpRequestData data, int mode = 0)
+    public bool OnLoadTestStarted(IList<HttpRequestData> requests)
+    {
+        LogString("Starting test with " + requests.Count + " in Session.");
+        return true;
+    }
+
+    public void OnLoadTestCompleted(IList<HttpRequestData> results, int timeTakenForTestMs)
+    {
+        LogString("Completed test with " + results.Count + " requests processed.");
+    }
+
+    private void logRequests(HttpRequestData data, int mode = 0)
     {
         string output;
 
@@ -87,14 +119,35 @@ public class SamplePlugIn : IWebSurgeExtensibility
         else
             output = data.HttpVerb + " " + data.Url;
 
+        LogString(output);
+    }
+
+    public static object syncLock = new object();
+
+    private void LogString(string message)
+    {
         lock (syncLock)
         {
             StreamWriter streamWriter = new StreamWriter(Environment.CurrentDirectory + "\\requestlog.txt", true);
-            streamWriter.WriteLine(DateTime.Now.ToString() + " - " + output);
+            streamWriter.WriteLine(DateTime.Now.ToString() + " - " + message);
             streamWriter.Close();
         }
     }
 }
+```
+If you prefer to inherit from `WebSurgeExtensibilityBase` instead, you can implement like this instead:
+
+```c#
+public class SamplePlugIn : WebSurgeExtensibilityBase
+{
+        public void override OnAfterRequestSent(HttpRequestData data)
+        {
+            logRequests(data, 1);
+        }
+
+        private void logRequests(HttpRequestData data, int mode = 0) { ... }
+
+        private void LogString(string message) { ... }
 ```
 
 A few notes:
