@@ -1,4 +1,4 @@
-You can hook into the Request processing pipeline of WebSurge using a .NET plugin created specifically for WebSurge. Plugins allow you to examine every request before and after the URL has been processed, so you can manipulate requests based on complex business rules or logic, and post process requests for logging or other actions you might need to perform on requests.
+You can hook into the request processing pipeline of WebSurge using a .NET plugin created specifically for WebSurge. Plugins allow you to examine every request before and after the URL has been processed, so you can manipulate requests based on complex business rules or logic, and post process requests for logging or other actions you might need to perform on requests.
 
 ### Creating a .NET Plugin
 To create a plugin is very easy:
