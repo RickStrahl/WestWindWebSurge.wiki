@@ -5,9 +5,10 @@ To create a plugin is very easy:
 
 * Create a .NET Class Library Project
 * Add a Reference to WebSurge.Core
-* Implement the IWebSurgeExtensibility interface
+* Implement the `IWebSurgeExtensibility` interface
 * Compile the plug-in into a DLL
 * Copy the DLL into the `Plugins` folder below the WebSurge folder
+* You can implement multiple plugins in the same DLL
 
  
 #### The IWebSurgeExtensibility Interface
