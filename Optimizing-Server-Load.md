@@ -1,7 +1,7 @@
 This topic discusses some strategies to get the most performance out of the West Wind WebSurge Load tester when running very high load tests of requests that take 20-30,000 req/sec or more. These type of test scenarios behave a bit different than slower requests that tend to wait on IO operations to complete.
 
 
-### More Threads does not always equal Higher Load
+### More Threads do not always equal Higher Load
 It's important to understand that when you are creating massive load on the server in order to find application breaking points, you are essentially trying to find the sweet spot where you can send the most possible number of requests to the server. If you're running against a very high volume service that takes 10's of thousands of requests a second, you will actually start pushing the limits of the stress testing application as the request processing for each request actually ends up overloading the CPU of the test machine. 
 
 Essentially what happens in these scenarios is that the testing process itself becomes CPU bound and adding more threads often doesn't improve CPU bound operations.
