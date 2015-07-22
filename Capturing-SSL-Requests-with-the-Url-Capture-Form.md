@@ -20,8 +20,11 @@ To fix this problem:
 
 * Uninstall the WebSurge SSL certificate from the Url Capture Form
 * Delete the RSA folder from Windows temporary cached key store  
-    C:\Users\<username>\AppData\Roaming\Microsoft\Crypto\RSA
+  ```
+  C:\Users\**username**\AppData\Roaming\Microsoft\Crypto\RSA
+  ```
 * Reboot the machine
 * Reinstall the WebSurge SSL certificate on the URL Capture Form
+* Try capturing requests again
 
 
