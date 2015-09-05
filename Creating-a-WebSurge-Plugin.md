@@ -171,7 +171,7 @@ public bool OnBeforeRequestSent(HttpRequestData data)
     var header = new HttpRequestHeader
     {
         Name = "x-request-time",
-        Value = DateTime.Now.ToString()
+        Value = DateTime.UtcNow.ToString("0")
     };
     data.Headers.Add(header);
     
