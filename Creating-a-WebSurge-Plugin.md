@@ -189,7 +189,6 @@ public bool OnBeforeRequestSent(HttpRequestData data)
 }
 ```
 
-If you now run this request either in individual test mode or when you run a full stress test each request runs through these methods and generates dynamic values.
+If you now create any test requests that include ##USERID## in the Content body of the request, that content is replaced when the test runs. 
 
 You can use this mechanism to automate ids in your tests, and it allows you a lot of control about the rules you use to determine how requests are served. It is however your responsibility to figure out how to map specific ids to individual requests.
-
