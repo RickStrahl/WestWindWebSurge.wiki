@@ -162,6 +162,34 @@ Note both of these methods are called asynchronously from multi-threaded code so
 ### Make it Fast!
 If you are running high volume tests make sure that the any plug-in you create is fast and efficient. You don't want to have blocking code that will slow down the calling thread while making requests.
 
+### Modifying Request Content
+One of the most common things you'll want to do in a plug-in is to modify request content most likely and you can do that by overriding the `OnBeforeRequestSent` method. For example the following code demonstrates how to add a custom header or modify the content of the Request Content buffer with a dynamic value:
 
+```c#
+public bool OnBeforeRequestSent(HttpRequestData data)
+{            
+    var header = new HttpRequestHeader
+    {
+        Name = "x-request-time",
+        Value = DateTime.Now.ToString()
+    };
+    data.Headers.Add(header);
+    
 
+    if (!string.IsNullOrEmpty(data.RequestContent))
+    {
+        // do something here to get your unique value
+        var userId = new Random().Next().ToString();
+
+        // then embed it into the content
+        data.RequestContent = data.RequestContent.Replace("##UserId##", "USER_" + userId);
+    }
+                   
+    return true;
+}
+```
+
+If you now run this request either in individual test mode or when you run a full stress test each request runs through these methods and generates dynamic values.
+
+You can use this mechanism to automate ids in your tests, and it allows you a lot of control about the rules you use to determine how requests are served. It is however your responsibility to figure out how to map specific ids to individual requests.
 
