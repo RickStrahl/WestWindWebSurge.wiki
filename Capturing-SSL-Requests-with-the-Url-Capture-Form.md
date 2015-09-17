@@ -11,7 +11,8 @@ Some sites implement strict SSL protocols like HST and those protocols explicitl
 
 In some cases you can mitigate these issues by using the `IgnoreCertificateErrors` option in the Session settings, but in others that may not be sufficient. If this is the case most likely you won't be able to access the SSL URL in the browser or your application - you'll get a failure. If it goes through (see next section) then it's possible there's a problem with the certificate installation. 
 
-Also note that FireFox may not allow man in the middle certificates, so you may have to use another browser to capture SSL requests.
+### FireFox may not allow proxied SSL Requests
+Also note that FireFox may not allow man in the middle certificates and blocks requests that are using the SSL proxy certificate. If you can't bypass the option, you may not be able to use FireFox for capturing the content - use another browser like Chrome or Internet Explorer instead.
 
 ### SSL Requests are bypassed 
 If you are using the URL capture form and SSL request work in the browser or your application, but they are not being captured it means that the temporary certificate is not working properly. 
